@@ -53,6 +53,12 @@ class PlanResource extends Resource
                     ->columnSpanFull()
                     ->maxLength(65535)
                     ->columnSpanFull(),
+                    Forms\Components\Textarea::make('AI_description')
+                    ->required()
+                    ->label(' الوصف للذكاء الاصطناعي')
+                    ->columnSpanFull()
+                    ->maxLength(65535)
+                    ->columnSpanFull(),
             ]);
     }
 

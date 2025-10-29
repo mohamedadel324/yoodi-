@@ -312,6 +312,7 @@
       input.click();
     });
   </script>
+  @include('components.chat')
 </body>
 </html>
 

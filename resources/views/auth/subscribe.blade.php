@@ -362,6 +362,7 @@ foreach ($areasSetting as $area) {
         });
     </script>
 @endif
+@include('components.chat')
 </body>
 </html>
 @else

@@ -13,11 +13,11 @@
 
     <div class="meals-grid" id="meals-container">
       <!-- Meal cards will be dynamically added here -->
-    </div>
 
-    {{-- <div class="cart-badge" id="cart-badge">0</div> --}}
+      {{-- <div class="cart-badge" id="cart-badge">0</div> --}}
+    {{-- </div>
     <button class="confirm-meals-btn" onclick="confirmMeals()">تأكيد الوجبات</button>
-  </div>
+  </div> --}}
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
   @php
@@ -188,6 +188,20 @@ daily: [
     });
 </script>
 
+@endif
+  
+@if ($errors->any())
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        Swal.fire({
+            icon: 'error',
+            title: 'خطأ في التسجيل',
+            text: '{{ $errors->first() }}',
+            confirmButtonText: 'حسنًا',
+            confirmButtonColor: '#4F46E5'
+        });
+    });
+</script>
 @endif
 </body>
 </html>

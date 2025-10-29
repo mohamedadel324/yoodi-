@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AllController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChatController;
 use App\Models\Contact;
 use App\Models\User;
 use App\Models\UserSubscribe;
@@ -63,6 +65,9 @@ Route::middleware('guest')->group(function () {
 
 
     Route::view('/contact', 'contact')->name('contact');
+    
+    // AI Chat Route
+    Route::post('/chat', [ChatController::class, 'chat'])->name('chat');
 
 Route::middleware('auth')->group(function () {
     Route::view('/address', 'address')->name('address');
@@ -231,13 +236,35 @@ Route::view('/privacy', 'privacy');
 Route::view('/reset-password', 'auth.reset-password')->name('reset-password');
 
 Route::post('/order', function () {
+    // Get user's subscription
+    $userSubscribe = UserSubscribe::where('user_id', auth()->user()->id)->first();
+    
+    // Check if user has an active subscription
+    if (!$userSubscribe) {
+        return redirect()->back()->withErrors('عذراً، ليس لديك اشتراك نشط. يرجى الاشتراك أولاً.');
+    }
+    
+    // Get the maximum meals allowed per day from subscription
+    $maxMealsPerDay = $userSubscribe->meals_count_number;
+    
+    // Count how many meals the user has ordered today
+    $todayOrdersCount = OrderMeal::where('user_id', auth()->user()->id)
+        ->whereDate('created_at', today())
+        ->count();
+    
+    // Check if user has exceeded their daily limit
+    if ($todayOrdersCount >= $maxMealsPerDay) {
+        return redirect()->back()->withErrors('عذراً، لقد وصلت إلى الحد الأقصى للوجبات اليومية (' . $maxMealsPerDay . ' وجبات). لا يمكنك طلب المزيد اليوم.');
+    }
+    
+    // Create the order
     $order = new OrderMeal();
     $order->user_id = auth()->user()->id;
     $order->meal_id = request()->meal_id;
     $order->notes = request()->notes;
     $order->save();
 
-    return redirect()->back()->with('success', 'تم طلب الوجبة بنجاح');
+    return redirect()->back()->with('success', 'تم طلب الوجبة بنجاح (' . ($todayOrdersCount + 1) . '/' . $maxMealsPerDay . ' وجبات اليوم)');
 })->name('order');
 
 // routes/web.php

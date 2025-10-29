@@ -71,6 +71,8 @@
 @endif
 
 @include('includes.footer')
+@include('components.chat')
+
 <script src="includes/js/script.js"></script>
 </body>
 </html>

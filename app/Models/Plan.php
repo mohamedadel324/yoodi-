@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Plan extends Model
 {
     use HasFactory;
-    protected $fillable = ['name', 'image', 'description', 'price'];
+    protected $fillable = ['name', 'image', 'description','AI_description' ,'price'];
     public function meals()
     {
         return $this->hasMany(Meal::class);
